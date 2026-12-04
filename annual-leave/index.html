@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연차 계산기 — 입사일 기준 연차 발생일과 일수 | 생활 계산기</title>
+<meta name="description" content="입사일만 넣으면 지금까지 생긴 연차와 다음 연차가 생기는 날을 알려 줘요. 1년 미만 월 1일, 1년 15일, 3년차부터 2년마다 1일 가산(최대 25일)을 근로기준법 제60조대로 계산해요.">
+<link rel="canonical" href="https://ruddbs273-hue.github.io/kr-calc/annual-leave/">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="site-name" href="../">생활 계산기</a>
+  <nav><a href="../severance/">퇴직금</a><a href="../weekly-holiday-pay/">주휴수당</a></nav>
+</div></header>
+
+<main class="wrap">
+  <span class="basis">근로기준법 제60조 · 입사일 기준</span>
+  <h1>연차 계산기</h1>
+  <p class="lead">입사일을 넣으면 지금까지 생긴 연차휴가와 다음 연차가 생기는 날을 보여 줘요. 상시 5명 이상이 일하는 회사 기준이에요.</p>
+
+  <form class="card" id="form" novalidate>
+    <div class="field">
+      <label for="start">입사일</label>
+      <div class="input"><input id="start" type="date" required></div>
+    </div>
+    <div class="field">
+      <label for="asof">기준일</label>
+      <div class="input"><input id="asof" type="date" required></div>
+      <div class="hint">보통 오늘이에요. 퇴사 예정일을 넣으면 그날까지 생긴 연차를 볼 수 있어요.</div>
+    </div>
+  </form>
+
+  <section class="result" id="result" hidden aria-live="polite"></section>
+
+  <h2>연차는 이렇게 생겨요</h2>
+  <div class="formula">
+    입사 후 1년 동안: 1개월 개근할 때마다 1일 (최대 11일)<br>
+    1년을 채우면: 15일 (그 1년 동안 80% 이상 출근)<br>
+    3년차부터: 2년마다 1일씩 늘어나요 (최대 25일)
+  </div>
+  <p>연차는 기간을 채운 다음 날 생겨요. 3월 15일에 입사했다면 4월 15일에 첫 1일이 생기고, 다음 해 3월 15일에 15일이 생겨요. 그래서 딱 1년만 일하고 그만두면 15일은 생기지 않아요.</p>
+
+  <h3>근속 연수별 연차 일수</h3>
+  <table class="steps" id="table"></table>
+
+  <h3>회사가 회계연도(1월 1일) 기준으로 준다면</h3>
+  <p>많은 회사가 관리를 쉽게 하려고 모든 직원의 연차를 1월 1일에 한꺼번에 줘요. 이 경우 입사 첫해에는 일한 기간만큼 나눠서 주기 때문에 이 계산기와 숫자가 다를 수 있어요. 다만 퇴사할 때 입사일 기준보다 적게 받았다면 그 차이만큼 정산받을 수 있어요.</p>
+
+  <h2>근거</h2>
+  <ul>
+    <li><a href="https://www.law.go.kr/법령/근로기준법/제60조" rel="noopener">근로기준법 제60조</a> (연차 유급휴가)</li>
+    <li><a href="https://www.law.go.kr/법령/근로기준법/제11조" rel="noopener">근로기준법 제11조</a> (적용 범위, 상시 5명 이상)</li>
+    <li><a href="https://www.law.go.kr/법령/민법/제160조" rel="noopener">민법 제160조</a> (기간의 계산: 월 말일 입사)</li>
+  </ul>
+
+  <p class="disclaimer">이 계산기는 개근(또는 80% 이상 출근)을 가정한 참고용 결과예요. 결근, 휴직, 회사 규정, 이미 쓴 연차에 따라 실제로 남은 연차는 달라질 수 있어요. 상시 5명 미만 회사는 법정 연차가 없어요. 궁금한 점은 고용노동부(1350)에 확인하세요.</p>
+</main>
+
+<footer><div class="wrap">
+  <p>생활 계산기 · 입력값은 저장하지 않아요 · 쿠키·분석 도구를 쓰지 않아요</p>
+  <p>DPC가 만들고 운영해요. 계산식과 설명은 AI가 작성하고 시험으로 확인했어요. 틀린 곳이 있으면 알려 주세요.</p>
+</div></footer>
+
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var out = $("result");
+  $("asof").value = KrUI.today();
+  $("table").innerHTML = [1, 2, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21].map(function (y) {
+    return "<tr><th>" + y + "년 근속 후</th><td>" + KrCalc.annualLeaveForYear(y) + "일</td></tr>";
+  }).join("");
+  function render() {
+    if (!$("start").value || !$("asof").value) { out.hidden = true; return; }
+    var r = KrCalc.annualLeave({ startDate: $("start").value, asOfDate: $("asof").value });
+    out.hidden = false;
+    if (r.error) { out.innerHTML = '<p class="error">' + r.error + "</p>"; return; }
+    var rows = [];
+    if (r.monthlyGranted > 0 || r.completedYears === 0) rows.push(["입사 첫해 월 연차", r.monthlyGranted + "일 / 11일"]);
+    r.years.forEach(function (y) {
+      rows.push([y.year + "년 근속 (" + y.date + (y.granted ? " 발생" : " 예정") + ")", y.days + "일", !y.granted]);
+    });
+    var head = r.completedYears >= 1
+      ? '<div class="label">올해 연차 (' + r.completedYears + "년 근속)</div>"
+      : '<div class="label">지금까지 생긴 연차 (입사 첫해)</div>';
+    var next = r.next ? '<p class="note">다음 연차: ' + r.next.date + "에 " + r.next.days + "일이 생겨요.</p>" : "";
+    out.innerHTML = head + '<div class="big">' + r.thisYearDays + "<small>일</small></div>" + next +
+      '<table class="steps">' + rows.map(function (x) { return "<tr" + (x[2] ? ' class="future"' : "") + "><th>" + x[0] + "</th><td>" + x[1] + "</td></tr>"; }).join("") +
+      '<tr class="total"><th>입사 후 지금까지 생긴 연차 합계</th><td>' + r.totalGranted + "일</td></tr></table>" +
+      '<p class="note">입사 첫해 월 연차는 입사일로부터 1년 안에 써야 해요.</p>';
+  }
+  $("form").addEventListener("input", render);
+  $("form").addEventListener("change", render);
+})();
+</script>
+</body>
+</html>

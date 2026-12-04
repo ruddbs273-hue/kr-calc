@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퇴직금 계산기 — 평균임금·상여금·연차수당 반영 | 생활 계산기</title>
+<meta name="description" content="입사일, 마지막 근무일, 최근 3개월 임금만 넣으면 퇴직금을 계산해요. 상여금·연차수당 3/12 가산, 통상임금 비교까지 법정 산식 그대로 보여 줘요. 입력값은 저장하지 않아요.">
+<link rel="canonical" href="https://ruddbs273-hue.github.io/kr-calc/severance/">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-head"><div class="wrap">
+  <a class="site-name" href="../">생활 계산기</a>
+  <nav><a href="../weekly-holiday-pay/">주휴수당</a><a href="../annual-leave/">연차</a></nav>
+</div></header>
+
+<main class="wrap">
+  <span class="basis">근로자퇴직급여 보장법 제8조 기준</span>
+  <h1>퇴직금 계산기</h1>
+  <p class="lead">입사일, 마지막 근무일, 퇴직 전 3개월 동안 받은 임금을 넣으면 법정 퇴직금을 계산해요. 계산은 이 브라우저 안에서만 하고, 입력값은 어디에도 보내지 않아요.</p>
+
+  <form class="card" id="form" novalidate>
+    <div class="field">
+      <label for="start">입사일</label>
+      <div class="input"><input id="start" type="date" required></div>
+    </div>
+    <div class="field">
+      <label for="last">마지막 근무일</label>
+      <div class="input"><input id="last" type="date" required></div>
+      <div class="hint">퇴직일은 마지막 근무일의 다음 날로 계산해요.</div>
+    </div>
+    <div class="field">
+      <label for="wages">퇴직 전 3개월 임금</label>
+      <div class="input"><input id="wages" data-money inputmode="numeric" placeholder="9,000,000"><span class="unit">원</span></div>
+      <div class="hint">세금 떼기 전 금액(기본급 + 매달 받은 수당) 3개월 합계예요. 월급이 같다면 월급 × 3.</div>
+    </div>
+    <div class="field">
+      <label for="bonus">연간 상여금</label>
+      <div class="input"><input id="bonus" data-money inputmode="numeric" placeholder="0"><span class="unit">원</span></div>
+      <div class="hint">퇴직 전 1년 동안 받은 상여금 합계. 없으면 비워 두세요.</div>
+    </div>
+    <div class="field">
+      <label for="leave">연차수당</label>
+      <div class="input"><input id="leave" data-money inputmode="numeric" placeholder="0"><span class="unit">원</span></div>
+      <div class="hint">퇴직 전 1년 동안 받은 미사용 연차수당. 퇴직하면서 새로 받는 연차수당은 넣지 않아요.</div>
+    </div>
+    <details class="optional">
+      <summary>1일 통상임금 넣기 (선택)</summary>
+      <div class="field">
+        <label for="ordinary">1일 통상임금</label>
+        <div class="input"><input id="ordinary" data-money inputmode="numeric" placeholder="0"><span class="unit">원</span></div>
+        <div class="hint">평균임금이 통상임금보다 적으면 통상임금으로 계산해요(근로기준법 제2조 제2항).</div>
+      </div>
+    </details>
+  </form>
+
+  <section class="result" id="result" hidden aria-live="polite"></section>
+
+  <h2>퇴직금은 이렇게 계산해요</h2>
+  <div class="formula">
+    1일 평균임금 = (3개월 임금 + 연간 상여금 × 3/12 + 연차수당 × 3/12) ÷ 3개월의 총일수<br>
+    퇴직금 = 1일 평균임금 × 30일 × (재직일수 ÷ 365)
+  </div>
+  <p>3개월의 총일수는 달력 기준이라 89일에서 92일 사이예요. 그래서 같은 월급이라도 언제 퇴직하느냐에 따라 퇴직금이 조금 달라져요.</p>
+
+  <h3>받을 수 있는 조건</h3>
+  <p>같은 회사에서 1년 이상 일했고, 4주 평균으로 주 15시간 이상 일했다면 사업장 규모와 상관없이 받을 수 있어요. 정규직, 계약직, 아르바이트 모두 같아요.</p>
+
+  <h3>언제까지 받나요</h3>
+  <p>퇴직한 날부터 14일 안에 지급하는 게 원칙이에요. 당사자끼리 합의하면 기일을 늦출 수 있어요. 받지 못했다면 고용노동부 고객상담센터(국번 없이 1350)에 물어볼 수 있어요.</p>
+
+  <h3>예시</h3>
+  <p>2023-01-02 입사, 2025-12-31 마지막 근무, 월급 300만 원, 연간 상여금 120만 원이면 (900만 + 30만) ÷ 92일 = 101,087원이 1일 평균임금이에요. 재직일수가 1,095일이라 퇴직금은 약 909만 7천 원이에요.</p>
+
+  <h2>근거</h2>
+  <ul>
+    <li><a href="https://www.law.go.kr/법령/근로자퇴직급여보장법/제8조" rel="noopener">근로자퇴직급여 보장법 제8조</a> (퇴직금제도의 설정)</li>
+    <li><a href="https://www.law.go.kr/법령/근로기준법/제2조" rel="noopener">근로기준법 제2조</a> (평균임금의 정의)</li>
+    <li><a href="https://www.law.go.kr/법령/근로자퇴직급여보장법/제9조" rel="noopener">근로자퇴직급여 보장법 제9조</a> (퇴직금의 지급)</li>
+  </ul>
+
+  <p class="disclaimer">이 계산기는 법정 산식에 따른 참고용 결과예요. 회사 퇴직금 규정, 퇴직연금(DB·DC) 가입 여부, 휴업·육아휴직 기간 같은 사정에 따라 실제 금액은 달라질 수 있고, 퇴직소득세는 빼지 않았어요. 정확한 금액은 회사나 노무사, 고용노동부(1350)에 확인하세요.</p>
+</main>
+
+<footer><div class="wrap">
+  <p>생활 계산기 · 입력값은 저장하지 않아요 · 쿠키·분석 도구를 쓰지 않아요</p>
+  <p>DPC가 만들고 운영해요. 계산식과 설명은 AI가 작성하고 시험으로 확인했어요. 틀린 곳이 있으면 알려 주세요.</p>
+</div></footer>
+
+<script src="../assets/calc.js"></script>
+<script src="../assets/ui.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var out = $("result");
+  function render() {
+    if (!$("start").value || !$("last").value || !KrUI.num($("wages"))) { out.hidden = true; return; }
+    var r = KrCalc.severancePay({
+      startDate: $("start").value,
+      lastWorkDate: $("last").value,
+      wages3m: KrUI.num($("wages")),
+      bonusYear: KrUI.num($("bonus")),
+      leavePay: KrUI.num($("leave")),
+      dailyOrdinaryWage: KrUI.num($("ordinary")),
+    });
+    out.hidden = false;
+    if (r.error) { out.innerHTML = '<p class="error">' + r.error + "</p>"; return; }
+    var years = Math.floor(r.serviceDays / 365);
+    var rows = [
+      ["퇴직일 (마지막 근무일 다음 날)", r.retireDate],
+      ["재직일수", KrUI.won(r.serviceDays) + "일 (약 " + years + "년 " + Math.floor((r.serviceDays % 365) / 30.4) + "개월)"],
+      ["평균임금 산정 기간", r.periodStart + " ~ " + r.periodEnd + " (" + r.periodDays + "일)"],
+      ["산정 기간 임금 (상여금·연차수당 3/12 포함)", KrUI.won(r.includedWages) + "원"],
+      ["1일 평균임금", KrUI.won(r.dailyAverage) + "원"],
+    ];
+    if (r.usedOrdinary) rows.push(["1일 통상임금이 더 커서 이 금액으로 계산", KrUI.won(r.dailyWage) + "원"]);
+    var table = rows.map(function (x) { return "<tr><th>" + x[0] + "</th><td>" + x[1] + "</td></tr>"; }).join("");
+    var head = r.eligible
+      ? '<div class="label">예상 퇴직금 (세전)</div><div class="big">' + KrUI.won(r.amount) + "<small>원</small></div>"
+      : '<div class="label">예상 퇴직금</div><div class="big">0<small>원</small></div><p class="alert">재직일수가 1년(365일)이 안 돼서 법정 퇴직금이 생기지 않아요. 회사 규정에 따로 정한 게 있는지 확인해 보세요.</p>';
+    out.innerHTML = head + '<table class="steps">' + table + '<tr class="total"><th>퇴직금 = 1일 평균임금 × 30 × 재직일수 ÷ 365</th><td>' + KrUI.won(r.amount) + "원</td></tr></table>" +
+      '<p class="note">퇴직소득세를 빼기 전 금액이에요.</p>';
+  }
+  document.getElementById("form").addEventListener("input", render);
+  document.getElementById("form").addEventListener("change", render);
+})();
+</script>
+</body>
+</html>

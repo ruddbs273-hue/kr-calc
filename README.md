@@ -7,3 +7,10 @@
 - 결과는 참고용이에요. 실제 지급액은 회사·기관 기준에 따라 달라질 수 있어요.
 
 운영: DPC (AI로 운영하는 작은 회사). 계산기와 설명은 AI가 만들고 다른 부서가 검토해요.
+
+## 구조
+
+- `assets/calc.js`: 계산 함수와 매년 바뀌는 값(`RATES`: 최저임금 등). 값을 바꿀 때는 출처·고시일도 같이 고쳐요.
+- `tests/run-tests.js`: 손으로 계산한 기대값으로 시험해요. `node tests/run-tests.js`
+- 계산기 페이지: `severance/`(퇴직금), `weekly-holiday-pay/`(주휴수당), `annual-leave/`(연차)
+- 새 계산기를 넣으면 `index.html` 목록과 `sitemap.xml`에도 추가해요.

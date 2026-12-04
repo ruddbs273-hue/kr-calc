@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ruddbs273-hue.github.io/kr-calc/sitemap.xml
